@@ -1,6 +1,7 @@
 "use client";
 
 import ApiState from "../../components/ApiState";
+import PageHeader from "../../components/PageHeader";
 import { useDummyData } from "../../hooks/useDummyData";
 import { getDashboardSummary } from "../../services/dummyjson.service";
 
@@ -9,14 +10,10 @@ export default function BillingPage() {
 
   return (
     <section className="space-y-6">
-      <header>
-        <h2 className="text-2xl font-bold tracking-tight text-slate-900">
-          Billing
-        </h2>
-        <p className="mt-1 text-sm text-slate-500">
-          Workspace plan and usage overview.
-        </p>
-      </header>
+      <PageHeader
+        title="Billing"
+        description="Workspace plan and usage overview."
+      />
 
       <ApiState error={error} loading={loading} />
 

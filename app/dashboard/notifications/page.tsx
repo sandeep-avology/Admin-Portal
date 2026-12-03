@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import PageHeader from "../../components/PageHeader";
 
 type DemoNotification = {
   id: number;
@@ -56,24 +57,20 @@ export default function NotificationsPage() {
 
   return (
     <section className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900">
-            Notifications
-          </h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Keep up with important workspace updates.
-          </p>
-        </div>
-        <button
-          className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"
-          disabled={unreadCount === 0}
-          onClick={markAllRead}
-          type="button"
-        >
-          Mark all as read
-        </button>
-      </header>
+      <PageHeader
+        title="Notifications"
+        description="Keep up with important workspace updates."
+        action={
+          <button
+            className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"
+            disabled={unreadCount === 0}
+            onClick={markAllRead}
+            type="button"
+          >
+            Mark all as read
+          </button>
+        }
+      />
 
       <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm shadow-slate-200/40">
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">

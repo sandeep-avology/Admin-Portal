@@ -1,6 +1,7 @@
 "use client";
 
 import ApiState from "../../components/ApiState";
+import PageHeader from "../../components/PageHeader";
 import ProductForm from "../../components/ProductForm";
 import type {
   DummyProduct,
@@ -128,20 +129,20 @@ export default function ProductsPage() {
 
   return (
     <section className="space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900">Products</h2>
-          <p className="mt-1 text-sm text-slate-500">Manage your product catalog and stock.</p>
-        </div>
-        <button
-          className="rounded-lg bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-teal-800 disabled:opacity-50"
-          disabled={!data || loading || saving || deletingProductId !== null}
-          onClick={openCreateForm}
-          type="button"
-        >
-          Add product
-        </button>
-      </header>
+      <PageHeader
+        title="Products"
+        description="Manage your product catalog and stock."
+        action={
+          <button
+            className="rounded-lg bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-teal-800 disabled:opacity-50"
+            disabled={!data || loading || saving || deletingProductId !== null}
+            onClick={openCreateForm}
+            type="button"
+          >
+            Add product
+          </button>
+        }
+      />
 
       <p className="text-sm text-slate-500">
         Demo API mutations are temporary; refreshing reloads the original DummyJSON data.

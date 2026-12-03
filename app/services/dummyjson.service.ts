@@ -1,11 +1,15 @@
 import type {
   CartList,
+  CartProduct,
   CustomerOverview,
   DashboardSummary,
+  DummyCart,
   DummyCategory,
+  DummyProduct,
   DummyUser,
   ProductInput,
   ProductList,
+  ReportSummary,
   UserList,
 } from "../interfaces/dummyjson.interface";
 
@@ -13,6 +17,52 @@ const API_BASE_URL = "https://dummyjson.com";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
+}
+
+function isDummyProduct(value: unknown): value is DummyProduct {
+  return (
+    isRecord(value) &&
+    typeof value.id === "number" &&
+    typeof value.title === "string" &&
+    typeof value.description === "string" &&
+    typeof value.category === "string" &&
+    typeof value.price === "number" &&
+    typeof value.rating === "number" &&
+    typeof value.stock === "number" &&
+    typeof value.thumbnail === "string"
+  );
+}
+
+function isDummyCategory(value: unknown): value is DummyCategory {
+  return (
+    isRecord(value) &&
+    typeof value.slug === "string" &&
+    typeof value.name === "string" &&
+    typeof value.url === "string"
+  );
+}
+
+function isCartProduct(value: unknown): value is CartProduct {
+  return (
+    isRecord(value) &&
+    typeof value.id === "number" &&
+    typeof value.title === "string" &&
+    typeof value.quantity === "number"
+  );
+}
+
+function isDummyCart(value: unknown): value is DummyCart {
+  return (
+    isRecord(value) &&
+    typeof value.id === "number" &&
+    typeof value.userId === "number" &&
+    typeof value.total === "number" &&
+    typeof value.discountedTotal === "number" &&
+    typeof value.totalProducts === "number" &&
+    typeof value.totalQuantity === "number" &&
+    Array.isArray(value.products) &&
+    value.products.every(isCartProduct)
+  );
 }
 
 function isDummyUser(value: unknown): value is DummyUser {
@@ -25,8 +75,7 @@ function isDummyUser(value: unknown): value is DummyUser {
     typeof value.phone === "string" &&
     typeof value.username === "string" &&
     typeof value.age === "number" &&
-    typeof value.gender === "string" &&
-    typeof value.image === "string"
+    typeof value.gender === "string"
   );
 }
 
@@ -60,18 +109,7 @@ export async function getProducts(limit = 20): Promise<ProductList> {
     !isRecord(result) ||
     typeof result.total !== "number" ||
     !Array.isArray(result.products) ||
-    !result.products.every(
-      (product) =>
-        isRecord(product) &&
-        typeof product.id === "number" &&
-        typeof product.title === "string" &&
-        typeof product.description === "string" &&
-        typeof product.category === "string" &&
-        typeof product.price === "number" &&
-        typeof product.rating === "number" &&
-        typeof product.stock === "number" &&
-        typeof product.thumbnail === "string",
-    )
+    !result.products.every(isDummyProduct)
   ) {
     throw new Error("DummyJSON returned products in an unexpected format.");
   }
@@ -111,13 +149,7 @@ export async function getCategories(): Promise<DummyCategory[]> {
   const result = await fetchJson("/products/categories");
   if (
     !Array.isArray(result) ||
-    !result.every(
-      (category) =>
-        isRecord(category) &&
-        typeof category.slug === "string" &&
-        typeof category.name === "string" &&
-        typeof category.url === "string",
-    )
+    !result.every(isDummyCategory)
   ) {
     throw new Error("DummyJSON returned categories in an unexpected format.");
   }
@@ -131,24 +163,7 @@ export async function getCarts(limit = 20): Promise<CartList> {
     !isRecord(result) ||
     typeof result.total !== "number" ||
     !Array.isArray(result.carts) ||
-    !result.carts.every(
-      (cart) =>
-        isRecord(cart) &&
-        typeof cart.id === "number" &&
-        typeof cart.userId === "number" &&
-        typeof cart.total === "number" &&
-        typeof cart.discountedTotal === "number" &&
-        typeof cart.totalProducts === "number" &&
-        typeof cart.totalQuantity === "number" &&
-        Array.isArray(cart.products) &&
-        cart.products.every(
-          (product) =>
-            isRecord(product) &&
-            typeof product.id === "number" &&
-            typeof product.title === "string" &&
-            typeof product.quantity === "number",
-        ),
-    )
+    !result.carts.every(isDummyCart)
   ) {
     throw new Error("DummyJSON returned orders in an unexpected format.");
   }
@@ -196,6 +211,41 @@ export async function getCustomerOverview(): Promise<CustomerOverview> {
     userTotal: users.total,
     carts: carts.carts,
     orderTotal: carts.total,
+  };
+}
+
+export async function getReportSummary(): Promise<ReportSummary> {
+  const [products, categories, carts] = await Promise.all([
+    getProducts(30),
+    getCategories(),
+    getCarts(30),
+  ]);
+  const countsByCategory = new Map<string, number>();
+
+  for (const product of products.products) {
+    countsByCategory.set(
+      product.category,
+      (countsByCategory.get(product.category) ?? 0) + 1,
+    );
+  }
+
+  const categoryCounts = [...countsByCategory].map(([category, count]) => ({
+    category,
+    count,
+  }));
+  categoryCounts.sort((first, second) => second.count - first.count);
+
+  return {
+    productTotal: products.total,
+    categoryTotal: categories.length,
+    orderTotal: carts.total,
+    sampleSales: carts.carts.reduce(
+      (total, cart) => total + cart.discountedTotal,
+      0,
+    ),
+    categoryCounts,
+    loadedProductCount: products.products.length,
+    loadedCartCount: carts.carts.length,
   };
 }
 

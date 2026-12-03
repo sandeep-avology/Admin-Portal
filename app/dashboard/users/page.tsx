@@ -3,52 +3,52 @@
 import Link from "next/link";
 import { useState } from "react";
 import ApiState from "../../components/ApiState";
+import PageHeader from "../../components/PageHeader";
+import SearchField from "../../components/SearchField";
 import { useDummyData } from "../../hooks/useDummyData";
 import { getUsers } from "../../services/dummyjson.service";
+import { matchesSearch } from "../../utils/search";
 
 export default function UsersPage() {
   const { data, error, loading } = useDummyData(getUsers);
   const [search, setSearch] = useState("");
 
   const users = data?.users.filter((user) =>
-    `${user.firstName} ${user.lastName} ${user.username} ${user.email}`
-      .toLowerCase()
-      .includes(search.trim().toLowerCase()),
+    matchesSearch(
+      search,
+      user.firstName,
+      user.lastName,
+      user.username,
+      user.email,
+    ),
   );
 
   return (
     <section className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900">
-            Users
-          </h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Browse and view user accounts from the demo directory.
-          </p>
-        </div>
-        {data && (
+      <PageHeader
+        title="Users"
+        description="Browse and view user accounts from the demo directory."
+        action={
+          data && (
           <span className="rounded-full bg-teal-50 px-3 py-1 text-sm font-medium text-teal-800">
             {data.total.toLocaleString()} accounts
           </span>
-        )}
-      </header>
+          )
+        }
+      />
 
       <ApiState error={error} loading={loading} />
 
       {data && (
         <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm shadow-slate-200/40">
           <div className="border-b border-slate-200 p-4 sm:p-5">
-            <label className="block max-w-md">
-              <span className="sr-only">Search users</span>
-              <input
-                className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm placeholder:text-slate-400"
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="Filter by name, username, or email"
-                type="search"
-                value={search}
-              />
-            </label>
+            <SearchField
+              className="max-w-md"
+              label="Search users"
+              onChange={setSearch}
+              placeholder="Filter by name, username, or email"
+              value={search}
+            />
           </div>
 
           <div className="overflow-x-auto">

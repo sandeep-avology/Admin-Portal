@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import { useAuthContext } from "./AuthContext";
+import PageHeader from "./PageHeader";
 import {
   changeCurrentPassword,
   updateCurrentUser,
@@ -150,12 +151,10 @@ export default function ProfileForm() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <header>
-        <h2 className="text-2xl font-bold tracking-tight text-slate-900">Profile settings</h2>
-        <p className="mt-1 text-sm text-slate-500">
-          Update your profile details and account password.
-        </p>
-      </header>
+      <PageHeader
+        title="Profile settings"
+        description="Update your profile details and account password."
+      />
 
       <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-200/40 sm:p-6">
         <h3 className="mb-5 text-lg font-semibold text-slate-900">Profile information</h3>

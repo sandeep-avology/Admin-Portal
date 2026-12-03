@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback } from "react";
 import { useParams } from "next/navigation";
 import ApiState from "../../../components/ApiState";
+import PageHeader from "../../../components/PageHeader";
 import { useDummyData } from "../../../hooks/useDummyData";
 import { getUser } from "../../../services/dummyjson.service";
 
@@ -26,14 +27,10 @@ export default function UserDetailPage() {
 
       {data && (
         <>
-          <header>
-            <h2 className="text-2xl font-bold tracking-tight text-slate-900">
-              User details
-            </h2>
-            <p className="mt-1 text-sm text-slate-500">
-              Demo account information from DummyJSON.
-            </p>
-          </header>
+          <PageHeader
+            title="User details"
+            description="Demo account information from DummyJSON."
+          />
 
           <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-200/40 sm:p-7">
             <div className="flex items-center gap-4 border-b border-slate-100 pb-6">

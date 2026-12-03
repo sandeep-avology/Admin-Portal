@@ -1,6 +1,7 @@
 "use client";
 
 import ApiState from "../../components/ApiState";
+import PageHeader from "../../components/PageHeader";
 import { useDummyData } from "../../hooks/useDummyData";
 import { getCategories } from "../../services/dummyjson.service";
 
@@ -14,14 +15,10 @@ export default function IntegrationsPage() {
 
   return (
     <section className="space-y-6">
-      <header>
-        <h2 className="text-2xl font-bold tracking-tight text-slate-900">
-          Integrations &amp; API
-        </h2>
-        <p className="mt-1 text-sm text-slate-500">
-          Review the services connected to this demo workspace.
-        </p>
-      </header>
+      <PageHeader
+        title="Integrations & API"
+        description="Review the services connected to this demo workspace."
+      />
 
       <ApiState error={error} loading={loading} />
 
@@ -74,9 +71,9 @@ export default function IntegrationsPage() {
             No external services are configured for this demo.
           </p>
           <div className="mt-5 divide-y divide-slate-100 border-t border-slate-100">
-            <IntegrationRow name="Payment provider" status="Not connected" />
-            <IntegrationRow name="Email notifications" status="Not connected" />
-            <IntegrationRow name="Webhooks" status="Not configured" />
+            {OTHER_INTEGRATIONS.map((integration) => (
+              <IntegrationRow key={integration.name} {...integration} />
+            ))}
           </div>
         </article>
       </div>
@@ -88,6 +85,12 @@ export default function IntegrationsPage() {
     </section>
   );
 }
+
+const OTHER_INTEGRATIONS = [
+  { name: "Payment provider", status: "Not connected" },
+  { name: "Email notifications", status: "Not connected" },
+  { name: "Webhooks", status: "Not configured" },
+];
 
 function IntegrationRow({ name, status }: { name: string; status: string }) {
   return (

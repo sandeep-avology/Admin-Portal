@@ -1,75 +1,36 @@
 "use client";
 
 import ApiState from "../../components/ApiState";
+import MetricCard from "../../components/MetricCard";
+import PageHeader from "../../components/PageHeader";
 import { useDummyData } from "../../hooks/useDummyData";
-import {
-  getCategories,
-  getCarts,
-  getProducts,
-} from "../../services/dummyjson.service";
-
-async function loadReportData() {
-  const [products, categories, carts] = await Promise.all([
-    getProducts(30),
-    getCategories(),
-    getCarts(30),
-  ]);
-  const categoryCounts = products.products.reduce<Record<string, number>>(
-    (counts, product) => {
-      counts[product.category] = (counts[product.category] ?? 0) + 1;
-      return counts;
-    },
-    {},
-  );
-
-  return {
-    productTotal: products.total,
-    categoryTotal: categories.length,
-    orderTotal: carts.total,
-    sampleSales: carts.carts.reduce(
-      (total, cart) => total + cart.discountedTotal,
-      0,
-    ),
-    categoryCounts: Object.entries(categoryCounts).sort(
-      ([, firstCount], [, secondCount]) => secondCount - firstCount,
-    ),
-    loadedProductCount: products.products.length,
-    loadedCartCount: carts.carts.length,
-  };
-}
+import { getReportSummary } from "../../services/dummyjson.service";
+import { formatCurrency } from "../../utils/format";
 
 export default function ReportsPage() {
-  const { data, error, loading } = useDummyData(loadReportData);
-  const largestCategoryCount = Math.max(
-    1,
-    ...(data?.categoryCounts.map(([, count]) => count) ?? []),
-  );
+  const { data, error, loading } = useDummyData(getReportSummary);
+  const largestCategoryCount = data
+    ? Math.max(1, ...data.categoryCounts.map(({ count }) => count))
+    : 1;
 
   return (
     <section className="space-y-6">
-      <header>
-        <h2 className="text-2xl font-bold tracking-tight text-slate-900">
-          Reports
-        </h2>
-        <p className="mt-1 text-sm text-slate-500">
-          A snapshot of catalog and demo order activity.
-        </p>
-      </header>
+      <PageHeader
+        title="Reports"
+        description="A snapshot of catalog and demo order activity."
+      />
 
       <ApiState error={error} loading={loading} />
 
       {data && (
         <>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <ReportMetric label="Products" value={data.productTotal} />
-            <ReportMetric label="Categories" value={data.categoryTotal} />
-            <ReportMetric label="Demo orders" value={data.orderTotal} />
-            <ReportMetric
+            <MetricCard label="Products" value={data.productTotal} />
+            <MetricCard label="Categories" value={data.categoryTotal} />
+            <MetricCard label="Demo orders" value={data.orderTotal} />
+            <MetricCard
               label="Sales in loaded sample"
-              value={`$${data.sampleSales.toLocaleString("en-US", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}`}
+              value={formatCurrency(data.sampleSales)}
             />
           </div>
 
@@ -83,7 +44,7 @@ export default function ReportsPage() {
               </p>
             </div>
             <div className="space-y-4">
-              {data.categoryCounts.slice(0, 8).map(([category, count]) => (
+              {data.categoryCounts.slice(0, 8).map(({ category, count }) => (
                 <div
                   className="grid grid-cols-[minmax(90px,140px)_1fr_32px] items-center gap-3"
                   key={category}
@@ -124,22 +85,5 @@ export default function ReportsPage() {
         </>
       )}
     </section>
-  );
-}
-
-function ReportMetric({
-  label,
-  value,
-}: {
-  label: string;
-  value: number | string;
-}) {
-  return (
-    <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-200/40">
-      <h3 className="text-sm font-medium text-slate-500">{label}</h3>
-      <p className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">
-        {typeof value === "number" ? value.toLocaleString() : value}
-      </p>
-    </article>
   );
 }

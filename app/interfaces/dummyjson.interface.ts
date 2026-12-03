@@ -58,7 +58,6 @@ export interface DummyUser {
   username: string;
   age: number;
   gender: string;
-  image: string;
 }
 
 export interface UserList {
@@ -71,6 +70,16 @@ export interface CustomerOverview {
   userTotal: number;
   carts: DummyCart[];
   orderTotal: number;
+}
+
+export interface ReportSummary {
+  productTotal: number;
+  categoryTotal: number;
+  orderTotal: number;
+  sampleSales: number;
+  categoryCounts: Array<{ category: string; count: number }>;
+  loadedProductCount: number;
+  loadedCartCount: number;
 }
 
 export interface DashboardSummary {

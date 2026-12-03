@@ -1,6 +1,7 @@
 "use client";
 
 import ApiState from "../../components/ApiState";
+import PageHeader from "../../components/PageHeader";
 import { useDummyData } from "../../hooks/useDummyData";
 import { getCategories } from "../../services/dummyjson.service";
 
@@ -9,10 +10,10 @@ export default function CategoriesPage() {
 
   return (
     <section className="space-y-6">
-      <header>
-        <h2 className="text-2xl font-bold tracking-tight text-slate-900">Categories</h2>
-        <p className="mt-1 text-sm text-slate-500">Browse product categories in your catalog.</p>
-      </header>
+      <PageHeader
+        title="Categories"
+        description="Browse product categories in your catalog."
+      />
 
       <ApiState error={error} loading={loading} />
 

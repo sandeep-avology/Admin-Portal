@@ -1,6 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import PageHeader from "../../components/PageHeader";
+import SearchField from "../../components/SearchField";
+import { matchesSearch } from "../../utils/search";
 
 const demoEvents = [
   {
@@ -36,39 +39,30 @@ const demoEvents = [
 export default function AuditLogPage() {
   const [search, setSearch] = useState("");
   const events = demoEvents.filter((event) =>
-    `${event.id} ${event.actor} ${event.action} ${event.target}`
-      .toLowerCase()
-      .includes(search.trim().toLowerCase()),
+    matchesSearch(search, event.id, event.actor, event.action, event.target),
   );
 
   return (
     <section className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900">
-            Audit log
-          </h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Review example activity entries for this workspace.
-          </p>
-        </div>
-        <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800">
-          Sample entries
-        </span>
-      </header>
+      <PageHeader
+        title="Audit log"
+        description="Review example activity entries for this workspace."
+        action={
+          <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800">
+            Sample entries
+          </span>
+        }
+      />
 
       <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm shadow-slate-200/40">
         <div className="border-b border-slate-200 p-4 sm:p-5">
-          <label className="block max-w-md">
-            <span className="sr-only">Search audit log</span>
-            <input
-              className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm placeholder:text-slate-400"
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search activity"
-              type="search"
-              value={search}
-            />
-          </label>
+          <SearchField
+            className="max-w-md"
+            label="Search audit log"
+            onChange={setSearch}
+            placeholder="Search activity"
+            value={search}
+          />
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-sm">
