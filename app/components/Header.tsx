@@ -12,7 +12,7 @@ export default function Header({ user }: { user: AuthUser }) {
     <header className="flex h-[72px] items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6 lg:px-8">
       <div>
         <p className="text-sm font-semibold text-slate-900">Admin workspace</p>
-        <p className="text-xs text-slate-500">Manage your store in one place</p>
+        <p className="text-xs text-slate-500">Manage your store in one place..</p>
       </div>
       <span
         aria-label={`${user.name} account`}
